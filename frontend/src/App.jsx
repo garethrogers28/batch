@@ -98,7 +98,6 @@ function App() {
     <main>
       <h1>Bank Account Batch Validator</h1>
       <p>Upload a CSV file to check your customer records.</p>
-
       {/* htmlFor connects the label to the input with this id. */}
       <label htmlFor="csv-file">Choose a CSV file</label>
       {/* The input suggests CSV files and calls the handler when it changes. */}
@@ -109,7 +108,6 @@ function App() {
         accept=".csv"
         onChange={handleFileChange}
       />
-
       {/* Disable validation without a file or while a request is running. */}
       <button
         disabled={!selectedFile || isValidating || isSubmitting}
@@ -118,7 +116,6 @@ function App() {
       >
         {isValidating ? "Validating..." : "Validate"}
       </button>
-
       {/* Allow submission only for a non-empty, valid batch while not loading. */}
       <button
         disabled={
@@ -134,28 +131,22 @@ function App() {
       >
         {isSubmitting ? "Submitting..." : "Submit"}
       </button>
-
       {/* && renders the paragraph only when a file has been selected. */}
       {selectedFile && <p>File Selected: {selectedFile.name}</p>}
-
       {/* Show this message if either request fails. */}
       {apiError && <p>Validation failed. Please try again</p>}
-
       {/* Show missing headers as a comma-separated list. */}
       {missingHeaders.length > 0 && (
         <p>Missing Headers: {missingHeaders.join(", ")}</p>
       )}
-
       {/* Show the backend's summary only once results are available. */}
       {results && <p>Total Records: {results.summary.total_records}</p>}
       {results && <p>Valid Records: {results.summary.valid_records}</p>}
       {results && <p>Failed Records: {results.summary.failed_records}</p>}
-
       {/* === compares the failed-record count with zero. */}
       {results && results.summary.failed_records === 0 && (
         <p>No Validation Errors Found</p>
       )}
-
       {/* map creates a paragraph for each error; key helps React track items. */}
       {results &&
         results.validation.errors.map((error) => (
@@ -166,6 +157,15 @@ function App() {
           </p>
         ))}
       {batchResult && <p>Batch Status: {batchResult.status}</p>}
+      {batchResult && <p>Submitted Records: {batchResult.submitted_records}</p>}
+      {batchResult &&
+        batchResult.results &&
+        batchResult.results.map((result, index) => (
+          <p key={index}>
+            {result.Name}: {result.Result}
+          </p>
+        ))}
+      ;
     </main>
   );
 }
