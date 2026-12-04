@@ -10,6 +10,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState(null);
   const [missingHeaders, setMissingHeaders] = useState([]);
+  const [batchResult, setBatchResults] = useState(null);
 
   // React calls this handler when the file input changes.
   function handleFileChange(event) {
@@ -63,10 +64,25 @@ function App() {
     }
   }
 
-  function handleSubmitBatch() {
-    return;
-  }
+  async function handleSubmitBatch() {
+    setIsLoading(true);
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    try {
+      const response = await fetch("http://127.0.0.1:8000/submit-batch", {
+        method: "POST",
+        body: formData,
+      });
+      if (!response.ok) throw new Error("Request Failed");
 
+      const data = await response.json();
+      setBatchResults(data);
+    } catch (error) {
+      setApiError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
   // JSX describes what React should display. Curly braces embed JavaScript.
   return (
     <main>
@@ -95,6 +111,7 @@ function App() {
 
       <button
         disabled={
+          isLoading ||
           !results ||
           !results.summary.batch_result ||
           results.summary.total_records === 0 ||
