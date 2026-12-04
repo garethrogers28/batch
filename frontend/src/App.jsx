@@ -7,31 +7,36 @@ function App() {
   // State is remembered between renders and updated using its setter.
   const [selectedFile, setSelectedFile] = useState(null);
   const [results, setResults] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isValidating, setIsValidating] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
   const [missingHeaders, setMissingHeaders] = useState([]);
+
+  // Keep the batch response separate from the validatin results.
   const [batchResult, setBatchResults] = useState(null);
 
   // React calls this handler when the file input changes.
   function handleFileChange(event) {
-    // Save the first selected file and clear feedback from the previous file.
+    // Save the selected file and clear its previous validation feedback.
     setSelectedFile(event.target.files[0]);
     setResults(null);
     setApiError(null);
     setMissingHeaders([]);
+    setBatchResults(null);
   }
 
   // async lets this handler use await while the backend responds.
   async function handleValidate() {
-    // Clear previous errors before a new validation attempt.
+    // Clear previous validation results and errors before trying again.
     setResults(null);
     setMissingHeaders([]);
     setApiError(null);
+    setBatchResults(null);
     // Stop immediately if no file is selected.
     if (!selectedFile) return;
 
     // Show that validation is in progress.
-    setIsLoading(true);
+    setIsValidating(true);
 
     // FormData holds the file under "file", the field expected by the backend.
     const formData = new FormData();
@@ -60,12 +65,14 @@ function App() {
       setApiError(error);
     } finally {
       // Stop loading whether the request succeeded or failed.
-      setIsLoading(false);
+      setIsValidating(false);
     }
   }
 
+  // Send the selected file for batch processing after validation.
   async function handleSubmitBatch() {
-    setIsLoading(true);
+    setIsSubmitting(true);
+    // The submit endpoint expects the file as form data too.
     const formData = new FormData();
     formData.append("file", selectedFile);
     try {
@@ -75,12 +82,15 @@ function App() {
       });
       if (!response.ok) throw new Error("Request Failed");
 
+      // Save the batch response separately from the validation results.
       const data = await response.json();
       setBatchResults(data);
     } catch (error) {
+      // Store request or response errors for the UI.
       setApiError(error);
     } finally {
-      setIsLoading(false);
+      // Stop loading whether submission succeeded or failed.
+      setIsSubmitting(false);
     }
   }
   // JSX describes what React should display. Curly braces embed JavaScript.
@@ -93,25 +103,27 @@ function App() {
       <label htmlFor="csv-file">Choose a CSV file</label>
       {/* The input suggests CSV files and calls the handler when it changes. */}
       <input
-        disabled={isLoading}
+        disabled={isValidating || isSubmitting}
         id="csv-file"
         type="file"
         accept=".csv"
         onChange={handleFileChange}
       />
 
-      {/* ! means "not": disable the button when no file is selected. */}
+      {/* Disable validation without a file or while a request is running. */}
       <button
-        disabled={!selectedFile || isLoading}
+        disabled={!selectedFile || isValidating || isSubmitting}
         onClick={handleValidate}
         type="button"
       >
-        Validate file
+        {isValidating ? "Validating..." : "Validate"}
       </button>
 
+      {/* Allow submission only for a non-empty, valid batch while not loading. */}
       <button
         disabled={
-          isLoading ||
+          isValidating ||
+          isSubmitting ||
           !results ||
           !results.summary.batch_result ||
           results.summary.total_records === 0 ||
@@ -120,16 +132,13 @@ function App() {
         onClick={handleSubmitBatch}
         type="button"
       >
-        Submit Batch
+        {isSubmitting ? "Submitting..." : "Submit"}
       </button>
 
       {/* && renders the paragraph only when a file has been selected. */}
       {selectedFile && <p>File Selected: {selectedFile.name}</p>}
 
-      {/* Show a message while validation is in progress. */}
-      {isLoading && <p>Validating...</p>}
-
-      {/* Show a friendly message if the request fails. */}
+      {/* Show this message if either request fails. */}
       {apiError && <p>Validation failed. Please try again</p>}
 
       {/* Show missing headers as a comma-separated list. */}
@@ -156,6 +165,7 @@ function App() {
             {error.message.replace("Value error, ", "")}
           </p>
         ))}
+      {batchResult && <p>Batch Status: {batchResult.status}</p>}
     </main>
   );
 }
