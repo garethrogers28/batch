@@ -8,6 +8,7 @@ from backend.pydantic_bank_validation import (
     get_batch_summary,
     validate_csv,
     validate_records,
+    process_valid_batch,
     HeaderValidationResult
 )
 
@@ -52,7 +53,7 @@ async def submit_batch(file: UploadFile = File(...)):
         raise HTTPException(
             400,
             detail={
-                "missing_fields": list(validation_result.missing_fields),
+                "missing_headers": list(validation_result.missing_headers),
                 "message": "File has incorrect headers",
             },
         )
@@ -64,6 +65,7 @@ async def submit_batch(file: UploadFile = File(...)):
             })
     if validation_result["summary"].total_records == 0:
         raise HTTPException(400, detail="Batch File contains no records")
-    return validation_result
+    return process_valid_batch(validation_result["validation"].valid_records)
+
    
 

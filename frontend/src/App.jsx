@@ -9,7 +9,7 @@ function App() {
   const [results, setResults] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState(null);
-  const [missingFields, setMissingFields] = useState([]);
+  const [missingHeaders, setMissingHeaders] = useState([]);
 
   // React calls this handler when the file input changes.
   function handleFileChange(event) {
@@ -17,14 +17,14 @@ function App() {
     setSelectedFile(event.target.files[0]);
     setResults(null);
     setApiError(null);
-    setMissingFields([]);
+    setMissingHeaders([]);
   }
 
   // async lets this handler use await while the backend responds.
   async function handleValidate() {
     // Clear previous errors before a new validation attempt.
     setResults(null);
-    setMissingFields([]);
+    setMissingHeaders([]);
     setApiError(null);
     // Stop immediately if no file is selected.
     if (!selectedFile) return;
@@ -49,7 +49,7 @@ function App() {
       const data = await response.json();
       // Save missing headers separately instead of treating them as results.
       if (data.valid === false) {
-        setMissingFields(data.missing_fields);
+        setMissingHeaders(data.missing_headers);
         return;
       }
       // Save the validation results for display.
@@ -116,8 +116,8 @@ function App() {
       {apiError && <p>Validation failed. Please try again</p>}
 
       {/* Show missing headers as a comma-separated list. */}
-      {missingFields.length > 0 && (
-        <p>Missing Headers: {missingFields.join(", ")}</p>
+      {missingHeaders.length > 0 && (
+        <p>Missing Headers: {missingHeaders.join(", ")}</p>
       )}
 
       {/* Show the backend's summary only once results are available. */}

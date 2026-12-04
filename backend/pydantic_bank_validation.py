@@ -59,7 +59,7 @@ class Customer(BaseModel):
 class HeaderValidationResult(BaseModel):
     """Reports whether an uploaded CSV contains every expected column."""
     valid:bool
-    missing_fields:set[str]
+    missing_headers:set[str]
 
 class RecordValidationError(BaseModel):
     """Describes one field-level validation error in a customer row."""
@@ -96,8 +96,8 @@ def is_file_size_valid(file_path):
 
 def validate_csv(headers):
     """Validate CSV headers against expected fields."""
-    missing_fields = set(EXPECTED_HEADERS).difference(headers)
-    return HeaderValidationResult(missing_fields=missing_fields, valid=not missing_fields)
+    missing_headers = set(EXPECTED_HEADERS).difference(headers)
+    return HeaderValidationResult(missing_headers=missing_headers, valid=not missing_headers)
 
 def get_total_records(valid_records, failed_records):
     """Calculate the total number of records processed."""
