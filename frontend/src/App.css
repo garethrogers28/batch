@@ -25,6 +25,7 @@
   margin-top: 24px
 }
 
+.template-button,
 .upload-button {
   background-color: #e5e7eb;
   color: #111827;
@@ -34,6 +35,11 @@
   font-weight: 400;
   padding: 10px 24px;
   cursor: pointer;
+}
+
+.template-button {
+  display: inline-block;
+  text-decoration: none;
 }
 
 .submit-button {
@@ -66,6 +72,7 @@
   cursor: not-allowed;
 }
 
+.template-button:focus-visible,
 .upload-button:focus-visible,
 .submit-button:focus-visible,
 .validate-button:focus-visible {

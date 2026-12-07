@@ -1,6 +1,7 @@
 // Import this component's styles and React's state hook.
 import "./App.css";
 import { useRef, useState } from "react";
+import templateUrl from "./template/bank-accounts-template (16).csv?url";
 
 // A component is a function that describes part of the interface.
 function App() {
@@ -98,9 +99,17 @@ function App() {
   // JSX describes what React should display. Curly braces embed JavaScript.
   return (
     <main>
-      <h1>Bank Account Batch Validator</h1>
+      <h1>COP Batch Validator</h1>
       <p>Upload a CSV file to check your customer records.</p>
       <section className="upload-card">
+        {/* download saves the template rather than navigating to it. */}
+        <a
+          className="template-button"
+          href={templateUrl}
+          download="bank-accounts-template.csv"
+        >
+          Download Template
+        </a>
         {/* Keep the native file picker, but open it through our styled button. */}
         <input
           ref={fileInputRef}
