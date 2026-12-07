@@ -103,73 +103,90 @@ function App() {
       <p>Upload a CSV file to check your customer records.</p>
       <section className="upload-card">
         {/* download saves the template rather than navigating to it. */}
-        <a
-          className="template-button"
-          href={templateUrl}
-          download="bank-accounts-template.csv"
-        >
-          Download Template
-        </a>
-        {/* Keep the native file picker, but open it through our styled button. */}
-        <input
-          ref={fileInputRef}
-          hidden
-          aria-label="Upload CSV file"
-          disabled={isValidating || isSubmitting}
-          id="csv-file"
-          type="file"
-          accept=".csv"
-          onChange={handleFileChange}
-        />
-        <button
-          className="upload-button"
-          disabled={isValidating || isSubmitting}
-          onClick={() => fileInputRef.current.click()}
-          type="button"
-        >
-          Upload file
-        </button>
-        {/* Disable validation without a file or while a request is running. */}
-        <button
-          className="validate-button"
-          disabled={!selectedFile || isValidating || isSubmitting}
-          onClick={handleValidate}
-          type="button"
-        >
-          {isValidating ? "Validating..." : "Validate"}
-        </button>
-        {/* Allow submission only for a non-empty, valid batch while not loading. */}
-        <button
-          className="submit-button"
-          disabled={
-            isValidating ||
-            isSubmitting ||
-            !results ||
-            !results.summary.batch_result ||
-            results.summary.total_records === 0 ||
-            !selectedFile
-          }
-          onClick={handleSubmitBatch}
-          type="button"
-        >
-          {isSubmitting ? "Submitting..." : "Submit"}
-        </button>
+        <div className="upload-actions">
+          <a
+            className="template-button"
+            href={templateUrl}
+            download="bank-accounts-template.csv"
+          >
+            Download Template
+          </a>
+          {/* Keep the native file picker, but open it through our styled button. */}
+          <input
+            ref={fileInputRef}
+            hidden
+            aria-label="Upload CSV file"
+            disabled={isValidating || isSubmitting}
+            id="csv-file"
+            type="file"
+            accept=".csv"
+            onChange={handleFileChange}
+          />
+          <button
+            className="upload-button"
+            disabled={isValidating || isSubmitting}
+            onClick={() => fileInputRef.current.click()}
+            type="button"
+          >
+            Upload file
+          </button>
+          {/* Disable validation without a file or while a request is running. */}
+          <button
+            className="validate-button"
+            disabled={!selectedFile || isValidating || isSubmitting}
+            onClick={handleValidate}
+            type="button"
+          >
+            {isValidating ? "Validating..." : "Validate"}
+          </button>
+          {/* Allow submission only for a non-empty, valid batch while not loading. */}
+          <button
+            className="submit-button"
+            disabled={
+              isValidating ||
+              isSubmitting ||
+              !results ||
+              !results.summary.batch_result ||
+              results.summary.total_records === 0 ||
+              !selectedFile
+            }
+            onClick={handleSubmitBatch}
+            type="button"
+          >
+            {isSubmitting ? "Submitting..." : "Submit"}
+          </button>
+        </div>
         {/* && renders the paragraph only when a file has been selected. */}
-        {selectedFile && <p>File Selected: {selectedFile.name}</p>}
+        {selectedFile && (
+          <p className="selected-file">File Selected: {selectedFile.name}</p>
+        )}
       </section>
       {/* Show this message if either request fails. */}
       {apiError && <p>Validation failed. Please try again</p>}
       {/* Show missing headers as a comma-separated list. */}
       {missingHeaders.length > 0 && (
-        <p>Missing Headers: {missingHeaders.join(", ")}</p>
+        <div className="error-card" role="alert">
+          <h2>CSV columns are missing</h2>
+          <p>Missing Headers: {missingHeaders.join(", ")}</p>
+          <p>
+            Download the template, copy your records into the matching columns,
+            save as CSV, then upload and validate again.
+          </p>
+        </div>
       )}
+
       {/* Show the backend's summary only once results are available. */}
-      {results && <p>Total Records: {results.summary.total_records}</p>}
-      {results && <p>Valid Records: {results.summary.valid_records}</p>}
-      {results && <p>Failed Records: {results.summary.failed_records}</p>}
-      {/* === compares the failed-record count with zero. */}
-      {results && results.summary.failed_records === 0 && (
-        <p>No Validation Errors Found</p>
+      {results && (
+        <section className="summary-card" aria-labelledby="preflight-heading">
+          <h2 id="preflight-heading">Validation summary</h2>
+          <p>Total Records: {results.summary.total_records}</p>
+          <p>Valid Records: {results.summary.valid_records}</p>
+          <p>Failed Records: {results.summary.failed_records}</p>
+          {/* === compares the failed-record count with zero. */}
+          {results.summary.failed_records === 0 && (
+            <p>No Validation Errors Found</p>
+          )}
+        </section>
       )}
       {/* map creates a paragraph for each error; key helps React track items. */}
       {results &&
