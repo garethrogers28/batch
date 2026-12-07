@@ -1,9 +1,11 @@
 // Import this component's styles and React's state hook.
 import "./App.css";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 // A component is a function that describes part of the interface.
 function App() {
+  // A ref lets the Upload button open the hidden file input.
+  const fileInputRef = useRef(null);
   // State is remembered between renders and updated using its setter.
   const [selectedFile, setSelectedFile] = useState(null);
   const [results, setResults] = useState(null);
@@ -98,41 +100,54 @@ function App() {
     <main>
       <h1>Bank Account Batch Validator</h1>
       <p>Upload a CSV file to check your customer records.</p>
-      {/* htmlFor connects the label to the input with this id. */}
-      <label htmlFor="csv-file">Choose a CSV file</label>
-      {/* The input suggests CSV files and calls the handler when it changes. */}
-      <input
-        disabled={isValidating || isSubmitting}
-        id="csv-file"
-        type="file"
-        accept=".csv"
-        onChange={handleFileChange}
-      />
-      {/* Disable validation without a file or while a request is running. */}
-      <button
-        disabled={!selectedFile || isValidating || isSubmitting}
-        onClick={handleValidate}
-        type="button"
-      >
-        {isValidating ? "Validating..." : "Validate"}
-      </button>
-      {/* Allow submission only for a non-empty, valid batch while not loading. */}
-      <button
-        disabled={
-          isValidating ||
-          isSubmitting ||
-          !results ||
-          !results.summary.batch_result ||
-          results.summary.total_records === 0 ||
-          !selectedFile
-        }
-        onClick={handleSubmitBatch}
-        type="button"
-      >
-        {isSubmitting ? "Submitting..." : "Submit"}
-      </button>
-      {/* && renders the paragraph only when a file has been selected. */}
-      {selectedFile && <p>File Selected: {selectedFile.name}</p>}
+      <section className="upload-card">
+        {/* Keep the native file picker, but open it through our styled button. */}
+        <input
+          ref={fileInputRef}
+          hidden
+          aria-label="Upload CSV file"
+          disabled={isValidating || isSubmitting}
+          id="csv-file"
+          type="file"
+          accept=".csv"
+          onChange={handleFileChange}
+        />
+        <button
+          className="upload-button"
+          disabled={isValidating || isSubmitting}
+          onClick={() => fileInputRef.current.click()}
+          type="button"
+        >
+          Upload file
+        </button>
+        {/* Disable validation without a file or while a request is running. */}
+        <button
+          className="validate-button"
+          disabled={!selectedFile || isValidating || isSubmitting}
+          onClick={handleValidate}
+          type="button"
+        >
+          {isValidating ? "Validating..." : "Validate"}
+        </button>
+        {/* Allow submission only for a non-empty, valid batch while not loading. */}
+        <button
+          className="submit-button"
+          disabled={
+            isValidating ||
+            isSubmitting ||
+            !results ||
+            !results.summary.batch_result ||
+            results.summary.total_records === 0 ||
+            !selectedFile
+          }
+          onClick={handleSubmitBatch}
+          type="button"
+        >
+          {isSubmitting ? "Submitting..." : "Submit"}
+        </button>
+        {/* && renders the paragraph only when a file has been selected. */}
+        {selectedFile && <p>File Selected: {selectedFile.name}</p>}
+      </section>
       {/* Show this message if either request fails. */}
       {apiError && <p>Validation failed. Please try again</p>}
       {/* Show missing headers as a comma-separated list. */}
@@ -165,7 +180,6 @@ function App() {
             {result.Name}: {result.Result}
           </p>
         ))}
-      ;
     </main>
   );
 }
