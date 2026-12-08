@@ -86,6 +86,8 @@
   outline-offset: 3px;
 }
 
+.header-names {}
+
 .selected-file {
   margin-top: 12px;
 }
