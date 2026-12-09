@@ -15,8 +15,9 @@
 .upload-card,
 .summary-card {
   padding: 16px;
-  border: 2px solid black;
-  border-radius: 8px;
+  border: 2px solid #d1d5db;
+  border-top: 1px solid #dc2626;
+  border-radius: 6px;
   margin-top: 16px;
   background-color: white;
 }
@@ -36,16 +37,19 @@
   background-color: #e5e7eb;
   color: #111827;
   border: 1px solid #6b7280;
-  border-radius: 6px;
+  border-radius: 4px;
   font: inherit;
   font-weight: 400;
   padding: 8px 16px;
   cursor: pointer;
+  transition: filter 150ms ease, box-shadow 150ms ease;
 }
 
 .template-button {
   display: inline-block;
   text-decoration: none;
+  color: white;
+  background-color: rgb(0, 149, 235);
 }
 
 .submit-button {
@@ -71,6 +75,14 @@
 
 }
 
+.template-button:hover,
+.upload-button:hover:not(:disabled),
+.submit-button:hover:not(:disabled),
+.validate-button:hover:not(:disabled) {
+  filter: brightness(0.9);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
+}
+
 .upload-button:disabled,
 .submit-button:disabled,
 .validate-button:disabled {
@@ -86,7 +98,17 @@
   outline-offset: 3px;
 }
 
-.header-names {}
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.results-table th,
+.results-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #d1d5db;
+}
 
 .selected-file {
   margin-top: 12px;

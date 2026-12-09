@@ -183,7 +183,7 @@ function App() {
         ))}
       {/* Pending batches may not have results yet. */}
       {batchResult && batchResult.results && (
-        <table>
+        <table className="results-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -200,6 +200,10 @@ function App() {
               <tr key={index}>
                 <td>-</td>
                 <td>{result.Name}</td>
+                <td>{result["Account Type"]}</td>
+                <td>{result["Client Reference ID"]}</td>
+                <td>{result.Result}</td>
+                <td>-</td>
               </tr>
             ))}
           </tbody>
