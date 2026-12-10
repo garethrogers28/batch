@@ -1,17 +1,9 @@
+/* Page layout */
 .main {
   padding: 24px;
 }
 
-/* buttons and action buttons*/
-
-.upload-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-
+/* Upload, summary and results cards */
 .upload-card,
 .summary-card,
 .results-card {
@@ -34,6 +26,19 @@
   margin-bottom: 12px;
 }
 
+/* Upload controls and selected filename */
+.upload-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.selected-file {
+  margin-top: 12px;
+}
+
+/* Buttons */
 .template-button,
 .upload-button {
   background-color: #e5e7eb;
@@ -74,9 +79,9 @@
   font-weight: 400;
   padding: 8px 16px;
   cursor: pointer;
-
 }
 
+/* Button interaction states */
 .template-button:hover,
 .upload-button:hover:not(:disabled),
 .submit-button:hover:not(:disabled),
@@ -100,6 +105,7 @@
   outline-offset: 3px;
 }
 
+/* Batch results table */
 .results-table {
   width: 100%;
   border-collapse: collapse;
@@ -115,14 +121,65 @@
   text-align: left;
   padding: 10px 12px;
   border-bottom: 1px solid #d1d5db;
-
 }
 
-.selected-file {
-  margin-top: 12px;
+/* Invalid-record grid */
+.MuiDataGrid-root.MuiDataGrid-root {
+  margin-top: 16px;
+  border: 2px solid #d1d5db;
+  border-top: 1px solid #dc2626;
+  border-radius: 6px;
+  background-color: white;
+  color: #111827;
+  font-family: inherit;
 }
 
+.MuiDataGrid-root .MuiDataGrid-columnHeaders,
+.MuiDataGrid-root .MuiDataGrid-columnHeader {
+  background-color: #f3f4f6;
+}
 
+.MuiDataGrid-root .MuiDataGrid-columnHeaderTitle {
+  font-weight: 600;
+}
+
+.MuiDataGrid-root .MuiDataGrid-cell,
+.MuiDataGrid-root .MuiDataGrid-footerContainer {
+  border-color: #d1d5db;
+}
+
+.MuiDataGrid-root .MuiDataGrid-cell button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e5e7eb;
+  color: #111827;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.MuiDataGrid-root .MuiDataGrid-cell button:hover {
+  filter: brightness(0.9);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
+}
+
+.MuiDataGrid-root .MuiDataGrid-cell button:focus-visible {
+  outline: 2px solid #374151;
+  outline-offset: 3px;
+}
+
+.MuiDataGrid-cell.invalid_cell {
+  background-color: rgba(220, 38, 38, 0.5);
+}
+
+.MuiDataGrid-editInputCell input {
+  text-align: left;
+}
+
+/* Original template: counter button */
 .counter {
   font-size: 16px;
   padding: 5px 10px;
@@ -143,6 +200,7 @@
   }
 }
 
+/* Original template: hero artwork */
 .hero {
   position: relative;
 
@@ -180,6 +238,7 @@
   }
 }
 
+/* Original template: centred content */
 #center {
   display: flex;
   flex-direction: column;
@@ -194,6 +253,7 @@
   }
 }
 
+/* Original template: next-steps section */
 #next-steps {
   display: flex;
   border-top: 1px solid var(--border);
@@ -220,6 +280,7 @@
   }
 }
 
+/* Original template: documentation panel */
 #docs {
   border-right: 1px solid var(--border);
 
@@ -229,6 +290,7 @@
   }
 }
 
+/* Original template: next-steps links */
 #next-steps ul {
   list-style: none;
   padding: 0;
@@ -279,6 +341,7 @@
   }
 }
 
+/* Original template: spacer */
 #spacer {
   height: 88px;
   border-top: 1px solid var(--border);
@@ -288,6 +351,7 @@
   }
 }
 
+/* Original template: decorative ticks */
 .ticks {
   position: relative;
   width: 100%;

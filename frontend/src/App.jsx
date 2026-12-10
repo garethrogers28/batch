@@ -1,11 +1,12 @@
 import "./App.css";
 import { useRef, useState } from "react";
 import templateUrl from "./template/bank-accounts-template (16).csv?url";
-import { DataGrid } from "@mui/x-data-grid";
+import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
 
 function App() {
   // The ref lets the Upload button open the hidden file input.
   const fileInputRef = useRef(null);
+  const gridApiRef = useGridApiRef();
   // State is remembered between renders and updated using its setter.
   const [selectedFile, setSelectedFile] = useState(null);
   const [results, setResults] = useState(null);
@@ -84,9 +85,56 @@ function App() {
     }
   }
 
+  const fieldNameMap = {
+    account_number: "Bank Account Number (Mandatory)",
+    sort_code: "Sort Code (Mandatory)",
+  };
+
   const columns = [
     { field: "row_number", headerName: "Row" },
-    { field: "customerName", headerName: "Customer name" },
+    {
+      field: "customerName",
+      headerName: "Customer Name",
+      valueGetter: (_, row) => row.data["Customer Name (Mandatory)"],
+    },
+    {
+      field: "sort_code",
+      headerName: "Sort Code",
+      valueGetter: (_, row) => row.data["Sort Code (Mandatory)"],
+      editable: true,
+    },
+    {
+      field: "account_number",
+      headerName: "Account Number",
+      valueGetter: (_, row) => row.data["Bank Account Number (Mandatory)"],
+      editable: true,
+    },
+    {
+      field: "actions",
+      headerName: "Actions",
+      renderCell: (params) => (
+        <button
+          aria-label={`Edit row ${params.row.row_number}`}
+          onClick={() => gridApiRef.current.startRowEditMode({ id: params.id })}
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 20l4-.8L20 7l-3-3L4.8 16z" />
+            <path d="M14.5 6.5l3 3" />
+          </svg>
+        </button>
+      ),
+    },
   ];
 
   return (
@@ -195,6 +243,19 @@ function App() {
           rows={results.validation.invalid_records}
           columns={columns}
           getRowId={(row) => row.row_number}
+          editMode="row"
+          apiRef={gridApiRef}
+          getCellClassName={(params) => {
+            const hasError = results.validation.errors.some(
+              (error) =>
+                error.row === params.id &&
+                error.field === fieldNameMap[params.field],
+            );
+            if (hasError) {
+              return "invalid_cell";
+            }
+            return "";
+          }}
         />
       )}
       {/* Pending batches may not have results yet. */}
