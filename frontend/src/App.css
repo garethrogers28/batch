@@ -13,7 +13,8 @@
 
 
 .upload-card,
-.summary-card {
+.summary-card,
+.results-card {
   padding: 16px;
   border: 2px solid #d1d5db;
   border-top: 1px solid #dc2626;
@@ -28,7 +29,8 @@
   color: #7f1d1d;
 }
 
-.summary-card h2 {
+.summary-card h2,
+.results-card h2 {
   margin-bottom: 12px;
 }
 
@@ -103,11 +105,17 @@
   border-collapse: collapse;
 }
 
+.results-table th {
+  background-color: #f3f4f6;
+  font-weight: 600;
+}
+
 .results-table th,
 .results-table td {
   text-align: left;
   padding: 10px 12px;
   border-bottom: 1px solid #d1d5db;
+
 }
 
 .selected-file {

@@ -1,6 +1,7 @@
 import "./App.css";
 import { useRef, useState } from "react";
 import templateUrl from "./template/bank-accounts-template (16).csv?url";
+import { DataGrid } from "@mui/x-data-grid";
 
 function App() {
   // The ref lets the Upload button open the hidden file input.
@@ -162,9 +163,11 @@ function App() {
           <p>Total Records: {results.summary.total_records}</p>
           <p>Valid Records: {results.summary.valid_records}</p>
           <p>Failed Records: {results.summary.failed_records}</p>
-          {results.summary.failed_records === 0 && (
-            <p>No validation errors found, your file is ready to submit</p>
-          )}
+          {results.summary.failed_records === 0 &&
+            !isSubmitting &&
+            !batchResult && (
+              <p>No validation errors found, your file is ready to submit</p>
+            )}
         </section>
       )}
       {batchResult && (
@@ -183,31 +186,34 @@ function App() {
         ))}
       {/* Pending batches may not have results yet. */}
       {batchResult && batchResult.results && (
-        <table className="results-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Name </th>
-              <th>Account type</th>
-              <th>Client reference</th>
-              <th>Result</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* map creates one table row for each batch result. */}
-            {batchResult.results.map((result, index) => (
-              <tr key={index}>
-                <td>-</td>
-                <td>{result.Name}</td>
-                <td>{result["Account Type"]}</td>
-                <td>{result["Client Reference ID"]}</td>
-                <td>{result.Result}</td>
-                <td>-</td>
+        <section className="results-card">
+          <h2>Batch Results</h2>
+          <table className="results-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name </th>
+                <th>Account type</th>
+                <th>Client reference</th>
+                <th>Result</th>
+                <th>Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {/* map creates one table row for each batch result. */}
+              {batchResult.results.map((result, index) => (
+                <tr key={index}>
+                  <td>-</td>
+                  <td>{result.Name}</td>
+                  <td>{result["Account Type"]}</td>
+                  <td>{result["Client Reference ID"]}</td>
+                  <td>{result.Result}</td>
+                  <td>-</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
     </main>
   );
