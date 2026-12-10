@@ -83,6 +83,12 @@ function App() {
       setIsSubmitting(false);
     }
   }
+
+  const columns = [
+    { field: "row_number", headerName: "Row" },
+    { field: "customerName", headerName: "Customer name" },
+  ];
+
   return (
     <main>
       <h1>COP Batch Validator</h1>
@@ -184,6 +190,13 @@ function App() {
             {error.message.replace("Value error, ", "")}
           </p>
         ))}
+      {results && results.validation.invalid_records.length > 0 && (
+        <DataGrid
+          rows={results.validation.invalid_records}
+          columns={columns}
+          getRowId={(row) => row.row_number}
+        />
+      )}
       {/* Pending batches may not have results yet. */}
       {batchResult && batchResult.results && (
         <section className="results-card">
