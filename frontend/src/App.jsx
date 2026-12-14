@@ -108,6 +108,18 @@ function App() {
       headerName: "Account Number",
       valueGetter: (_, row) => row.data["Bank Account Number (Mandatory)"],
       editable: true,
+      renderCell: (params) => {
+        const matchingError = results.validation.errors.find(
+          (error) =>
+            error.row === params.id &&
+            error.field === fieldNameMap[params.field],
+        );
+
+        if (matchingError) {
+          console.log(matchingError.message);
+        }
+        return params.value;
+      },
     },
     {
       field: "actions",
@@ -246,12 +258,14 @@ function App() {
           editMode="row"
           apiRef={gridApiRef}
           getCellClassName={(params) => {
-            const hasError = results.validation.errors.some(
+            const matchingError = results.validation.errors.find(
               (error) =>
                 error.row === params.id &&
                 error.field === fieldNameMap[params.field],
             );
-            if (hasError) {
+            if (matchingError) {
+              const errorMessage = matchingError.message;
+              console.log(errorMessage);
               return "invalid_cell";
             }
             return "";
