@@ -90,6 +90,21 @@ function App() {
     sort_code: "Sort Code (Mandatory)",
   };
 
+  function renderValidationCell(params) {
+    {
+      const matchingError = results.validation.errors.find(
+        (error) =>
+          error.row === params.id && error.field === fieldNameMap[params.field],
+      );
+      return (
+        <div>
+          <div>{params.value}</div>
+          {matchingError && <small>{matchingError.message}</small>}
+        </div>
+      );
+    }
+  }
+
   const columns = [
     { field: "row_number", headerName: "Row" },
     {
@@ -102,24 +117,14 @@ function App() {
       headerName: "Sort Code",
       valueGetter: (_, row) => row.data["Sort Code (Mandatory)"],
       editable: true,
+      renderCell: renderValidationCell,
     },
     {
       field: "account_number",
       headerName: "Account Number",
       valueGetter: (_, row) => row.data["Bank Account Number (Mandatory)"],
       editable: true,
-      renderCell: (params) => {
-        const matchingError = results.validation.errors.find(
-          (error) =>
-            error.row === params.id &&
-            error.field === fieldNameMap[params.field],
-        );
-
-        if (matchingError) {
-          console.log(matchingError.message);
-        }
-        return params.value;
-      },
+      renderCell: renderValidationCell,
     },
     {
       field: "actions",
