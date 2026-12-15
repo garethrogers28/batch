@@ -2,6 +2,7 @@ import "./App.css";
 import { useRef, useState } from "react";
 import templateUrl from "./template/bank-accounts-template (16).csv?url";
 import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
+import Tooltip from "@mui/material/Tooltip";
 
 function App() {
   // The ref lets the Upload button open the hidden file input.
@@ -96,20 +97,30 @@ function App() {
         (error) =>
           error.row === params.id && error.field === fieldNameMap[params.field],
       );
+
+      if (!matchingError) return params.value;
+
       return (
-        <div>
-          <div>{params.value}</div>
-          {matchingError && <small>{matchingError.message}</small>}
-        </div>
+        <Tooltip
+          title={matchingError.message.replace("Value error, ", "")}
+          describeChild
+        >
+          <span tabIndex={params.hasFocus ? 0 : -1}>
+            {params.value} <span aria-hidden="true">&#9888;</span>
+          </span>
+        </Tooltip>
       );
     }
   }
 
   const columns = [
-    { field: "row_number", headerName: "Row" },
+    { field: "row_number", headerName: "Row", width: 100, resizable: false },
     {
       field: "customerName",
       headerName: "Customer Name",
+      width: 260,
+      resizable: false,
+      minWidth: 150,
       valueGetter: (_, row) => row.data["Customer Name (Mandatory)"],
     },
     {
@@ -117,6 +128,8 @@ function App() {
       headerName: "Sort Code",
       valueGetter: (_, row) => row.data["Sort Code (Mandatory)"],
       editable: true,
+      width: 160,
+      resizable: false,
       renderCell: renderValidationCell,
     },
     {
@@ -124,11 +137,22 @@ function App() {
       headerName: "Account Number",
       valueGetter: (_, row) => row.data["Bank Account Number (Mandatory)"],
       editable: true,
+      width: 220,
+      resizable: false,
       renderCell: renderValidationCell,
+    },
+    {
+      field: "clientReference",
+      headerName: "Client Reference",
+      flex: 1,
+      minWidth: 200,
+      valueGetter: (_, row) => row.data["Client Reference (Optional)"],
     },
     {
       field: "actions",
       headerName: "Actions",
+      width: 100,
+      resizable: false,
       renderCell: (params) => (
         <button
           aria-label={`Edit row ${params.row.row_number}`}
