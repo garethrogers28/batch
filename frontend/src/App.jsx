@@ -11,6 +11,7 @@ import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Stack from "@mui/material/Stack";
+import MenuItem from "@mui/material/MenuItem";
 
 function App() {
   // The ref lets the Upload button open the hidden file input.
@@ -29,6 +30,7 @@ function App() {
   // Batch processing results are separate from validation results.
   const [batchResult, setBatchResults] = useState(null);
 
+  // Store the selected file and reset stale results.
   function handleFileChange(event) {
     // Clear feedback from the previously selected file.
     setSelectedFile(event.target.files[0]);
@@ -38,6 +40,7 @@ function App() {
     setBatchResults(null);
   }
 
+  // Send the selected file to the backend for validation.
   async function handleValidate() {
     // Clear previous results and errors before validating again.
     setResults(null);
@@ -75,6 +78,7 @@ function App() {
     }
   }
 
+  // Submit the selected file after it passes validation.
   async function handleSubmitBatch() {
     setIsSubmitting(true);
     const formData = new FormData();
@@ -96,6 +100,7 @@ function App() {
     }
   }
 
+  // Match grid fields to CSV headers and show field-specific errors.
   const fieldNameMap = {
     account_number: "Bank Account Number (Mandatory)",
     sort_code: "Sort Code (Mandatory)",
@@ -124,10 +129,12 @@ function App() {
     }
   }
 
+  // Keep dialog edits in a separate draft until they are revalidated.
   function handleDraftChange(header, value) {
     setDraftData((previous) => ({ ...previous, [header]: value }));
   }
 
+  // Define the invalid-record grid columns and row actions.
   const columns = [
     { field: "row_number", headerName: "Row", width: 100, resizable: false },
     {
@@ -208,6 +215,7 @@ function App() {
     <main>
       <h1>COP Batch Validator</h1>
       <p>Upload a CSV file to check your customer records.</p>
+      {/* Upload a CSV and trigger validation or batch submission. */}
       <section className="upload-card">
         <div className="upload-actions">
           <a
@@ -265,6 +273,7 @@ function App() {
           <p className="selected-file">File Selected: {selectedFile.name}</p>
         )}
       </section>
+      {/* Show file, API, and missing-header feedback. */}
       {apiError && <p>Validation failed. Please try again</p>}
       {missingHeaders.length > 0 && (
         <div className="error-card" role="alert">
@@ -304,6 +313,7 @@ function App() {
             {error.message.replace("Value error, ", "")}
           </p>
         ))}
+      {/* Show invalid records and highlight cells with validation errors. */}
       {results && results.validation.invalid_records.length > 0 && (
         <DataGrid
           rows={results.validation.invalid_records}
@@ -327,6 +337,7 @@ function App() {
         />
       )}
 
+      {/* Edit the selected invalid record in a dialog. */}
       <Dialog
         open={editingRow !== null}
         onClose={() => setEditingRow(null)}
@@ -344,6 +355,7 @@ function App() {
                   Account Type: {editingRow.data["Account Type (Mandatory)"]}
                 </DialogContentText>
                 <TextField
+                  select
                   label="Account Type"
                   value={draftData["Account Type (Mandatory)"]}
                   onChange={(event) =>
@@ -352,7 +364,10 @@ function App() {
                       event.target.value,
                     )
                   }
-                />
+                >
+                  <MenuItem value="Personal">Personal</MenuItem>
+                  <MenuItem value="Business">Business</MenuItem>
+                </TextField>
                 <TextField
                   label="Sort Code"
                   value={draftData["Sort Code (Mandatory)"]}
