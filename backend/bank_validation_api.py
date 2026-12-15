@@ -3,12 +3,14 @@ import io
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
 from backend.pydantic_bank_validation import (
     get_batch_summary,
     validate_csv,
     validate_records,
     process_valid_batch,
+    revalidate_record,
     HeaderValidationResult
 )
 
@@ -43,8 +45,25 @@ async def validate_helper(file: UploadFile = File(...)):
 @app.post("/validate")
 async def validate_file(file: UploadFile = File(...)):
     return await validate_helper(file)
-    
 
+@app.post("/revalidate-row")
+async def revalidate_row(record: dict):
+    try:
+        validate_record = revalidate_record(record)
+    except ValidationError as error:
+        field_errors = []
+        for item in error.errors():
+            field_errors.append({
+                "field": item["loc"][0],
+                "message": item["msg"],
+            })
+        return {"valid": False, "errors": field_errors}
+    
+    return {
+        "valid": True,
+        "record": validate_record.model_dump(by_alias=True),
+    }
+    
 
 @app.post("/submit-batch")
 async def submit_batch(file: UploadFile = File(...)):

@@ -78,6 +78,18 @@ function App() {
     }
   }
 
+  async function handleRevalidateRow() {
+    const response = await fetch("http://127.0.0.1:8000/revalidate-row", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: draftData }),
+    });
+
+    if (!response.ok) throw new Error("Revalidation request failed");
+    const result = await response.json();
+    console.log(result.valid);
+  }
+
   // Submit the selected file after it passes validation.
   async function handleSubmitBatch() {
     setIsSubmitting(true);
@@ -328,8 +340,6 @@ function App() {
                 error.field === fieldNameMap[params.field],
             );
             if (matchingError) {
-              const errorMessage = matchingError.message;
-              console.log(errorMessage);
               return "invalid_cell";
             }
             return "";
@@ -393,6 +403,9 @@ function App() {
             <DialogActions>
               <Button variant="outlined" onClick={() => setEditingRow(null)}>
                 Cancel
+              </Button>
+              <Button variant="outlined" onClick={handleRevalidateRow}>
+                Revalidate
               </Button>
             </DialogActions>
           </>
