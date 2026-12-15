@@ -3,6 +3,14 @@ import { useRef, useState } from "react";
 import templateUrl from "./template/bank-accounts-template (16).csv?url";
 import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
 import Tooltip from "@mui/material/Tooltip";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Stack from "@mui/material/Stack";
 
 function App() {
   // The ref lets the Upload button open the hidden file input.
@@ -11,6 +19,8 @@ function App() {
   // State is remembered between renders and updated using its setter.
   const [selectedFile, setSelectedFile] = useState(null);
   const [results, setResults] = useState(null);
+  const [editingRow, setEditingRow] = useState(null);
+  const [draftData, setDraftData] = useState(null);
   const [isValidating, setIsValidating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
@@ -114,6 +124,10 @@ function App() {
     }
   }
 
+  function handleDraftChange(header, value) {
+    setDraftData((previous) => ({ ...previous, [header]: value }));
+  }
+
   const columns = [
     { field: "row_number", headerName: "Row", width: 100, resizable: false },
     {
@@ -165,7 +179,10 @@ function App() {
       renderCell: (params) => (
         <button
           aria-label={`Edit row ${params.row.row_number}`}
-          onClick={() => gridApiRef.current.startRowEditMode({ id: params.id })}
+          onClick={() => {
+            setEditingRow(params.row);
+            setDraftData({ ...params.row.data });
+          }}
           type="button"
         >
           <svg
@@ -259,7 +276,6 @@ function App() {
           </p>
         </div>
       )}
-
       {/* Show the validation summary once results are available. */}
       {results && (
         <section className="summary-card" aria-labelledby="preflight-heading">
@@ -310,6 +326,64 @@ function App() {
           }}
         />
       )}
+
+      <Dialog
+        open={editingRow !== null}
+        onClose={() => setEditingRow(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        {editingRow && (
+          <>
+            <DialogTitle>
+              {editingRow.data["Customer Name (Mandatory)"]}
+            </DialogTitle>
+            <DialogContent>
+              <Stack spacing={2}>
+                <DialogContentText>
+                  Account Type: {editingRow.data["Account Type (Mandatory)"]}
+                </DialogContentText>
+                <TextField
+                  label="Account Type"
+                  value={draftData["Account Type (Mandatory)"]}
+                  onChange={(event) =>
+                    handleDraftChange(
+                      "Account Type (Mandatory)",
+                      event.target.value,
+                    )
+                  }
+                />
+                <TextField
+                  label="Sort Code"
+                  value={draftData["Sort Code (Mandatory)"]}
+                  onChange={(event) =>
+                    handleDraftChange(
+                      "Sort Code (Mandatory)",
+                      event.target.value,
+                    )
+                  }
+                />
+                <TextField
+                  label="Account Number "
+                  value={draftData["Bank Account Number (Mandatory)"]}
+                  onChange={(event) =>
+                    handleDraftChange(
+                      "Bank Account Number (Mandatory)",
+                      event.target.value,
+                    )
+                  }
+                />
+              </Stack>
+            </DialogContent>
+            <DialogActions>
+              <Button variant="outlined" onClick={() => setEditingRow(null)}>
+                Cancel
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
+
       {/* Pending batches may not have results yet. */}
       {batchResult && batchResult.results && (
         <section className="results-card">
