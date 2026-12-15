@@ -89,6 +89,7 @@ function App() {
   const fieldNameMap = {
     account_number: "Bank Account Number (Mandatory)",
     sort_code: "Sort Code (Mandatory)",
+    account_type: "Account Type (Mandatory)",
   };
 
   function renderValidationCell(params) {
@@ -118,10 +119,18 @@ function App() {
     {
       field: "customerName",
       headerName: "Customer Name",
-      width: 260,
+      width: 200,
       resizable: false,
       minWidth: 150,
       valueGetter: (_, row) => row.data["Customer Name (Mandatory)"],
+    },
+    {
+      field: "account_type",
+      headerName: "Account Type",
+      valueGetter: (_, row) => row.data["Account Type (Mandatory)"],
+      width: 150,
+      resizable: false,
+      renderCell: renderValidationCell,
     },
     {
       field: "sort_code",
