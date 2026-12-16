@@ -21,6 +21,8 @@ function App() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [results, setResults] = useState(null);
   const [editingRow, setEditingRow] = useState(null);
+  const [rowErrors, setRowErrors] = useState([]);
+  const [correctedRows, setCorrectedRows] = useState([]);
   const [draftData, setDraftData] = useState(null);
   const [isValidating, setIsValidating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,6 +81,7 @@ function App() {
   }
 
   async function handleRevalidateRow() {
+    // Send the edited row to the backend for validation.
     const response = await fetch("http://127.0.0.1:8000/revalidate-row", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -86,8 +89,27 @@ function App() {
     });
 
     if (!response.ok) throw new Error("Revalidation request failed");
-    const result = await response.json();
-    console.log(result.valid);
+
+    const data = await response.json();
+
+    // Keep the dialog open and show errors if the row is still invalid.
+    if (data.valid === false) {
+      setRowErrors(data.errors);
+      return;
+    }
+
+    // Clear old errors and identify the row that was just corrected.
+    setRowErrors([]);
+    const rowNumber = editingRow.row_number;
+
+    // Save the validated row, replacing any previous correction for that row.
+    setCorrectedRows((previous) => [
+      ...previous.filter((row) => row.row_number !== rowNumber),
+      { row_number: rowNumber, data: data.record },
+    ]);
+
+    // Close the dialog after saving the corrected row.
+    setEditingRow(null);
   }
 
   // Submit the selected file after it passes validation.
@@ -398,6 +420,11 @@ function App() {
                     )
                   }
                 />
+                {rowErrors.map((error) => (
+                  <p key={error.field}>
+                    {error.field}: {error.message.replace("Value error, ", "")}
+                  </p>
+                ))}
               </Stack>
             </DialogContent>
             <DialogActions>
